@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ClimbUp - Beta 研究</title>
+    <style>
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #3a3a3a;
+            --text-primary: #e8e8e8;
+            --text-secondary: #a0a0a0;
+            --accent: #ff6b35;
+            --success: #4ecdc4;
+            --warning: #ffe66d;
+            --danger: #ff6b6b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Noto Sans SC", "Roboto", sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            background: var(--bg-secondary);
+            border-bottom: 2px solid var(--accent);
+        }
+
+        .back-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+
+        .title {
+            font-size: 1.1rem;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .course-info {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .course-title {
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .course-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .course-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .course-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .canvas-container {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        #canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 2px solid transparent;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
+        .control-btn.primary {
+            background: var(--accent);
+            color: var(--bg-primary);
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--bg-tertiary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .progress-dot.active {
+            background: var(--accent);
+            transform: scale(1.3);
+        }
+
+        .progress-dot:hover {
+            background: var(--success);
+        }
+
+        .action-tip {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 15px;
+            border-left: 4px solid var(--success);
+        }
+
+        .action-tip h4 {
+            color: var(--success);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .action-tip p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 600px) {
+            .header { padding: 10px 15px; }
+            .container { padding: 10px; }
+            .course-info { padding: 15px; }
+            .course-title { font-size: 1rem; }
+            .controls { gap: 8px; }
+            .control-btn { padding: 10px 15px; font-size: 0.85rem; }
+            .course-meta { flex-direction: column; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="back-btn" onclick="goBack()">← 返回</button>
+        <span class="title">Beta 研究</span>
+        <div style="width: 70px;"></div>
+    </div>
+
+    <div class="container">
+        <div class="course-info">
+            <div id="courseTitle" class="course-title">1. 三/四点平衡爬法</div>
+            <div id="courseDesc" class="course-desc">学会攀岩最基础的移动方式，掌握如何节省上肢力量攀爬</div>
+            <div class="course-meta">
+                <span>📍 <span id="courseArea">抱石区</span></span>
+                <span>📖 <span id="courseIndex">1</span>/8</span>
+            </div>
+        </div>
+
+        <div class="progress-bar" id="progressBar"></div>
+
+        <div class="canvas-container">
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" onclick="changeCourse(-1)">◀ 上一课</button>
+            <button class="control-btn primary" id="playBtn" onclick="togglePlay()">⏸ 暂停</button>
+            <button class="control-btn" onclick="changeCourse(1)">下一课 ▶</button>
+        </div>
+
+        <div class="action-tip">
+            <h4>💡 动作要点</h4>
+            <p id="courseAction">三点平衡：双手+单脚接触岩点，另一脚虚点；四点平衡：双手+双脚全接触岩点，重心下沉</p>
+        </div>
+    </div>
+
+    <script>
+        const COURSES = [
+            { title: "1. 三/四点平衡爬法", desc: "学会攀岩最基础的移动方式，掌握如何节省上肢力量攀爬", area: "抱石区", action: "三点平衡：双手+单脚接触岩点，另一脚虚点；四点平衡：双手+双脚全接触岩点，重心下沉" },
+            { title: "2. 脚的踩法及发力", desc: "掌握如何节省上肢力量去移动和攀爬", area: "抱石区", action: "脚掌外侧/内侧踩岩点，腿部发力蹬起，上肢仅辅助平衡" },
+            { title: "3. 手抓握与脚内外侧", desc: "掌握抓握和捏握的手法，利用脚内外侧踩点让腿部发力更流畅", area: "抱石区", action: "手捏握岩点（拇指+四指），左脚外侧踩点、右脚内侧踩点，交替发力" },
+            { title: "4. 正身与侧身抓点", desc: "结合身体重心的转换抓到较远的支点", area: "高空区", action: "正身：身体正对岩壁，双手前抓；侧身：身体侧转，远离岩壁的手抓远岩点" },
+            { title: "5. 交叉手与交叉脚", desc: "结合身体重心的转换掌握交叉手与交叉脚", area: "抱石区", action: "交叉手：右手过左手抓左前方岩点；交叉脚：右脚过左脚踩左下方岩点" },
+            { title: "6. 预留式换手换脚", desc: "掌握预留式换手与换脚技术动作，在攀爬中快速选择合适的攀爬方法", area: "抱石区", action: "先将后手预移到新岩点上方，再松开前手；换脚前先将脚预抬至新岩点旁" },
+            { title: "7. 切入式换手换脚", desc: "掌握换手与换脚技术动作，在攀爬中快速选择合适的攀爬方法", area: "高空区", action: "换手时身体切入岩壁方向，换脚时脚从内侧切入新岩点" },
+            { title: "8. 动态发力", desc: "运用身体协调大发力抓到距离跨度大的支点", area: "抱石区", action: "腿部蹬地发力，身体腾空，双手向前抓远岩点" }
+        ];
+
+        const CourseRenderer = {
+            canvas: null,
+            ctx: null,
+            currentCourse: 0,
+            isPlaying: true,
+            frameCount: 0,
+            rockPoints: [],
+            
+            human: {
+                torso: { x: 400, y: 300 },
+                head: { x: 400, y: 230 },
+                leftArm: { x1: 400, y1: 280, x2: 350, y2: 190 },
+                rightArm: { x1: 400, y1: 280, x2: 450, y2: 190 },
+                leftLeg: { x1: 400, y1: 320, x2: 350, y2: 420 },
+                rightLeg: { x1: 400, y1: 320, x2: 450, y2: 420 },
+                leftHand: { x: 350, y: 190 },
+                rightHand: { x: 450, y: 190 },
+                leftFoot: { x: 350, y: 420 },
+                rightFoot: { x: 450, y: 420 }
+            },
+
+            init() {
+                this.canvas = document.getElementById('canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.initRockPoints();
+                this.updateUI();
+                this.renderProgress();
+                this.animate();
+            },
+
+            resize() {
+                const container = this.canvas.parentElement;
+                const width = container.clientWidth - 20;
+                const ratio = 600 / 800;
+                this.canvas.width = width;
+                this.canvas.height = width * ratio;
+                this.scale = width / 800;
+            },
+
+            renderProgress() {
+                const bar = document.getElementById('progressBar');
+                bar.innerHTML = '';
+                COURSES.forEach((_, i) => {
+                    const dot = document.createElement('div');
+                    dot.className = 'progress-dot' + (i === this.currentCourse ? ' active' : '');
+                    dot.onclick = () => this.changeCourse(i - this.currentCourse);
+                    bar.appendChild(dot);
+                });
+            },
+
+            initRockPoints() {
+                const scale = this.scale || 1;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+                
+                const baseScale = Math.min(w / 800, h / 600);
+                const s = baseScale;
+
+                this.rockPoints = [];
+                switch(this.currentCourse) {
+                    case 0:
+                        this.rockPoints = [
+                            { x: 350*s, y: 190*s, color: '#ff6b35', size: 12*s },
+                            { x: 450*s, y: 190*s, color: '#ff6b35', size: 12*s },
+                            { x: 350*s, y: 420*s, color: '#4ecdc4', size: 12*s },
+                            { x: 450*s, y: 420*s, color: '#4ecdc4', size: 12*s }
+                        ];
+                        break;
+                    case 1:
+                        this.rockPoints = [
+                            { x: 350*s, y: 190*s, color: '#ff6b35', size: 12*s },
+                            { x: 450*s, y: 190*s, color: '#ff6b35', size: 12*s },
+                            { x: 380*s, y: 400*s, color: '#4ecdc4', size: 12*s },
+                            { x: 420*s, y: 440*s, color: '#4ecdc4', size: 12*s }
+                        ];
+                        break;
+                    case 2:
+                        this.rockPoints = [
+                            { x: 320*s, y: 170*s, color: '#ff6b35', size: 14*s },
+                            { x: 480*s, y: 170*s, color: '#ff6b35', size: 14*s },
+                            { x: 360*s, y: 420*s, color: '#4ecdc4', size: 12*s },
+                            { x: 440*s, y: 410*s, color: '#4ecdc4', size: 12*s }
+                        ];
+                        break;
+                    case 3:
+                        this.rockPoints = [
+                            { x: 350*s, y: 190*s, color: '#ff6b35', size: 12*s },
+                            { x: 520*s, y: 160*s, color: '#ff6b35', size: 14*s },
+                            { x: 380*s, y: 420*s, color: '#4ecdc4', size: 12*s },
+                            { x: 420*s, y: 420*s, color: '#4ecdc4', size: 12*s }
+                        ];
+                        break;
+                    case 4:
+                        this.rockPoints = [
+                            { x: 500*s, y: 200*s, color: '#ff6b35', size: 14*s },
+                            { x: 300*s, y: 200*s, color: '#ff6b35', size: 12*s },
+                            { x: 360*s, y: 440*s, color: '#4ecdc4', size: 14*s },
+                            { x: 420*s, y: 420*s, color: '#4ecdc4', size: 12*s }
+                        ];
+                        break;
+                    case 5:
+                        this.rockPoints = [
+                            { x: 400*s, y: 160*s, color: '#ff6b35', size: 12*s },
+                            { x: 450*s, y: 180*s, color: '#ff6b35', size: 12*s },
+                            { x: 400*s, y: 440*s, color: '#4ecdc4', size: 12*s },
+                            { x: 450*s, y: 420*s, color: '#4ecdc4', size: 12*s }
+                        ];
+                        break;
+                    case 6:
+                        this.rockPoints = [
+                            { x: 360*s, y: 180*s, color: '#ff6b35', size: 12*s },
+                            { x: 450*s, y: 190*s, color: '#ff6b35', size: 12*s },
+                            { x: 370*s, y: 430*s, color: '#4ecdc4', size: 12*s },
+                            { x: 450*s, y: 420*s, color: '#4ecdc4', size: 12*s }
+                        ];
+                        break;
+                    case 7:
+                        this.rockPoints = [
+                            { x: 320*s, y: 180*s, color: '#ff6b35', size: 12*s },
+                            { x: 550*s, y: 130*s, color: '#ff6b35', size: 16*s },
+                            { x: 360*s, y: 420*s, color: '#4ecdc4', size: 14*s },
+                            { x: 420*s, y: 420*s, color: '#4ecdc4', size: 12*s }
+                        ];
+                        break;
+                    case 8:
+                        this.rockPoints = [
+                            { x: 320*s, y: 180*s, color: '#ff6b35', size: 12*s },
+                            { x: 420*s, y: 160*s, color: '#ff6b35', size: 12*s },
+                            { x: 500*s, y: 200*s, color: '#ff6b35', size: 12*s },
+                            { x: 360*s, y: 420*s, color: '#4ecdc4', size: 12*s },
+                            { x: 400*s, y: 440*s, color: '#4ecdc4', size: 12*s },
+                            { x: 460*s, y: 420*s, color: '#4ecdc4', size: 12*s }
+                        ];
+                }
+
+                this.resetHuman();
+            },
+
+            resetHuman() {
+                const s = this.scale || 1;
+                this.human = {
+                    torso: { x: 400*s, y: 300*s },
+                    head: { x: 400*s, y: 230*s },
+                    leftArm: { x1: 400*s, y1: 280*s, x2: 350*s, y2: 190*s },
+                    rightArm: { x1: 400*s, y1: 280*s, x2: 450*s, y2: 190*s },
+                    leftLeg: { x1: 400*s, y1: 320*s, x2: 350*s, y2: 420*s },
+                    rightLeg: { x1: 400*s, y1: 320*s, x2: 450*s, y2: 420*s },
+                    leftHand: { x: 350*s, y: 190*s },
+                    rightHand: { x: 450*s, y: 190*s },
+                    leftFoot: { x: 350*s, y: 420*s },
+                    rightFoot: { x: 450*s, y: 420*s }
+                };
+            },
+
+            updateHuman() {
+                this.frameCount++;
+                const frame = this.frameCount % 80;
+                const s = this.scale || 1;
+                const h = this.human;
+
+                switch(this.currentCourse) {
+                    case 0:
+                        if (frame < 40) {
+                            h.rightFoot.y = 420*s + Math.sin(frame * 0.15) * 8*s;
+                            h.rightLeg.y2 = h.rightFoot.y;
+                        } else {
+                            h.rightFoot.y = 420*s;
+                            h.rightLeg.y2 = 420*s;
+                        }
+                        break;
+                    case 1:
+                        h.leftFoot.x = 380*s + Math.sin(frame * 0.2) * 6*s;
+                        h.leftLeg.x2 = h.leftFoot.x;
+                        h.rightFoot.x = 420*s - Math.sin(frame * 0.2) * 6*s;
+                        h.rightLeg.x2 = h.rightFoot.x;
+                        break;
+                    case 2:
+                        h.leftHand.x = 320*s + Math.sin(frame * 0.15) * 4*s;
+                        h.rightHand.x = 480*s - Math.sin(frame * 0.15) * 4*s;
+                        h.leftFoot.y = 420*s + Math.sin(frame * 0.15) * 5*s;
+                        h.rightFoot.y = 410*s - Math.sin(frame * 0.15) * 5*s;
+                        break;
+                    case 3:
+                        if (frame < 40) {
+                            h.torso.x = 400*s;
+                            h.rightHand.x = 450*s;
+                        } else {
+                            h.torso.x = 420*s;
+                            h.rightHand.x = 520*s - Math.sin(frame * 0.12) * 5*s;
+                            h.rightArm.x2 = h.rightHand.x;
+                        }
+                        break;
+                    case 4:
+                        if (frame < 40) {
+                            h.rightHand.x = 500*s - Math.sin(frame * 0.15) * 10*s;
+                            h.rightArm.x2 = h.rightHand.x;
+                        } else {
+                            h.rightFoot.x = 360*s + Math.sin(frame * 0.15) * 10*s;
+                            h.rightLeg.x2 = h.rightFoot.x;
+                        }
+                        break;
+                    case 5:
+                        if (frame < 40) {
+                            h.leftHand.x = 400*s - Math.sin(frame * 0.12) * 8*s;
+                            h.leftArm.x2 = h.leftHand.x;
+                        } else {
+                            h.leftFoot.y = 440*s - Math.sin(frame * 0.12) * 8*s;
+                            h.leftLeg.y2 = h.leftFoot.y;
+                        }
+                        break;
+                    case 6:
+                        if (frame < 40) {
+                            h.torso.x = 390*s - Math.sin(frame * 0.12) * 6*s;
+                            h.leftHand.x = 360*s + Math.sin(frame * 0.12) * 6*s;
+                        } else {
+                            h.leftFoot.x = 370*s + Math.sin(frame * 0.12) * 8*s;
+                            h.leftLeg.x2 = h.leftFoot.x;
+                        }
+                        break;
+                    case 7:
+                        if (frame < 25) {
+                            h.torso.y = 300*s + Math.sin(frame * 0.25) * 8*s;
+                            h.leftFoot.y = 420*s - Math.sin(frame * 0.25) * 8*s;
+                        } else if (frame < 55) {
+                            h.torso.y = 300*s - Math.sin(frame * 0.25) * 20*s;
+                            h.rightHand.x = 550*s - Math.cos(frame * 0.25) * 25*s;
+                            h.rightArm.x2 = h.rightHand.x;
+                            h.rightArm.y2 = 130*s + Math.sin(frame * 0.25) * 15*s;
+                        } else {
+                            h.torso.y = 300*s;
+                            h.rightHand.x = 550*s;
+                            h.rightArm.x2 = 550*s;
+                            h.rightArm.y2 = 130*s;
+                        }
+                        break;
+                    case 8:
+                        const phase = Math.floor(frame / 20);
+                        if (phase === 0) {
+                            h.torso.x = 400*s + Math.sin(frame * 0.1) * 5*s;
+                        } else if (phase === 1) {
+                            h.leftFoot.x = 380*s + Math.sin(frame * 0.1) * 8*s;
+                        } else if (phase === 2) {
+                            h.rightHand.x = 500*s - Math.sin(frame * 0.1) * 8*s;
+                        } else {
+                            h.rightFoot.x = 460*s + Math.sin(frame * 0.1) * 8*s;
+                        }
+                        break;
+                }
+
+                h.leftArm.x2 = h.leftHand.x;
+                h.leftArm.y2 = h.leftHand.y;
+                h.rightArm.x2 = h.rightHand.x;
+                h.rightArm.y2 = h.rightHand.y;
+                h.leftLeg.x2 = h.leftFoot.x;
+                h.leftLeg.y2 = h.leftFoot.y;
+                h.rightLeg.x2 = h.rightFoot.x;
+                h.rightLeg.y2 = h.rightFoot.y;
+            },
+
+            draw() {
+                const ctx = this.ctx;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+                const s = this.scale || 1;
+
+                ctx.clearRect(0, 0, w, h);
+
+                const gradient = ctx.createLinearGradient(0, 0, 0, h);
+                gradient.addColorStop(0, '#3d3d3d');
+                gradient.addColorStop(1, '#2d2d2d');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.fillStyle = '#4a4a4a';
+                for (let i = 0; i < w; i += 15*s) {
+                    for (let j = 0; j < h; j += 15*s) {
+                        ctx.beginPath();
+                        ctx.arc(i, j, 1*s, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                this.rockPoints.forEach(point => {
+                    const gradient = ctx.createRadialGradient(
+                        point.x - point.size*0.3, point.y - point.size*0.3, 0,
+                        point.x, point.y, point.size
+                    );
+                    gradient.addColorStop(0, this.lightenColor(point.color, 30));
+                    gradient.addColorStop(1, point.color);
+                    
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, point.size, 0, Math.PI * 2);
+                    ctx.fillStyle = gradient;
+                    ctx.fill();
+                    
+                    ctx.beginPath();
+                    ctx.arc(point.x, point.y, point.size, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+                    ctx.lineWidth = 2*s;
+                    ctx.stroke();
+                });
+
+                ctx.lineWidth = 10*s;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                ctx.beginPath();
+                ctx.moveTo(h.leftArm.x1, h.leftArm.y1);
+                ctx.lineTo(h.leftArm.x2, h.leftArm.y2);
+                ctx.strokeStyle = '#ff9966';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(h.rightArm.x1, h.rightArm.y1);
+                ctx.lineTo(h.rightArm.x2, h.rightArm.y2);
+                ctx.strokeStyle = '#ff9966';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(h.leftLeg.x1, h.leftLeg.y1);
+                ctx.lineTo(h.leftLeg.x2, h.leftLeg.y2);
+                ctx.strokeStyle = '#6699ff';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(h.rightLeg.x1, h.rightLeg.y1);
+                ctx.lineTo(h.rightLeg.x2, h.rightLeg.y2);
+                ctx.strokeStyle = '#6699ff';
+                ctx.stroke();
+
+                const bodyGradient = ctx.createRadialGradient(
+                    h.torso.x - 10*s, h.torso.y - 15*s, 0,
+                    h.torso.x, h.torso.y, 35*s
+                );
+                bodyGradient.addColorStop(0, '#ffb380');
+                bodyGradient.addColorStop(1, '#ff8040');
+                
+                ctx.beginPath();
+                ctx.ellipse(h.torso.x, h.torso.y, 28*s, 38*s, 0, 0, Math.PI * 2);
+                ctx.fillStyle = bodyGradient;
+                ctx.fill();
+                ctx.strokeStyle = '#cc6633';
+                ctx.lineWidth = 2*s;
+                ctx.stroke();
+
+                const headGradient = ctx.createRadialGradient(
+                    h.head.x - 5*s, h.head.y - 5*s, 0,
+                    h.head.x, h.head.y, 18*s
+                );
+                headGradient.addColorStop(0, '#ffcc99');
+                headGradient.addColorStop(1, '#ffaa77');
+                
+                ctx.beginPath();
+                ctx.arc(h.head.x, h.head.y, 18*s, 0, Math.PI * 2);
+                ctx.fillStyle = headGradient;
+                ctx.fill();
+                ctx.strokeStyle = '#cc8866';
+                ctx.lineWidth = 2*s;
+                ctx.stroke();
+
+                ctx.fillStyle = '#333';
+                ctx.beginPath();
+                ctx.arc(h.head.x - 5*s, h.head.y - 2*s, 3*s, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(h.head.x + 5*s, h.head.y - 2*s, 3*s, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(h.head.x, h.head.y + 8*s, 4*s, 0, Math.PI);
+                ctx.strokeStyle = '#cc8866';
+                ctx.lineWidth = 2*s;
+                ctx.stroke();
+
+                const handSize = 10*s;
+                const handGradient = ctx.createRadialGradient(
+                    h.leftHand.x - 3*s, h.leftHand.y - 3*s, 0,
+                    h.leftHand.x, h.leftHand.y, handSize
+                );
+                handGradient.addColorStop(0, '#ffcc99');
+                handGradient.addColorStop(1, '#ffaa77');
+                
+                ctx.beginPath();
+                ctx.arc(h.leftHand.x, h.leftHand.y, handSize, 0, Math.PI * 2);
+                ctx.fillStyle = handGradient;
+                ctx.fill();
+                ctx.strokeStyle = '#cc8866';
+                ctx.lineWidth = 1.5*s;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(h.rightHand.x, h.rightHand.y, handSize, 0, Math.PI * 2);
+                ctx.fillStyle = handGradient;
+                ctx.fill();
+                ctx.stroke();
+
+                const footSize = 12*s;
+                const footGradient = ctx.createRadialGradient(
+                    h.leftFoot.x - 3*s, h.leftFoot.y - 3*s, 0,
+                    h.leftFoot.x, h.leftFoot.y, footSize
+                );
+                footGradient.addColorStop(0, '#99ccff');
+                footGradient.addColorStop(1, '#6699ff');
+                
+                ctx.beginPath();
+                ctx.ellipse(h.leftFoot.x, h.leftFoot.y, footSize, footSize*0.7, 0, 0, Math.PI * 2);
+                ctx.fillStyle = footGradient;
+                ctx.fill();
+                ctx.strokeStyle = '#4477cc';
+                ctx.lineWidth = 1.5*s;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(h.rightFoot.x, h.rightFoot.y, footSize, footSize*0.7, 0, 0, Math.PI * 2);
+                ctx.fillStyle = footGradient;
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = `${12*s}px "Noto Sans SC"`;
+                ctx.fillStyle = 'rgba(255,255,255,0.6)';
+                ctx.textAlign = 'center';
+                ctx.fillText(COURSES[this.currentCourse].action.substring(0, 30) + '...', w/2, 30*s);
+            },
+
+            lightenColor(color, percent) {
+                const num = parseInt(color.replace('#', ''), 16);
+                const amt = Math.round(2.55 * percent);
+                const R = (num >> 16) + amt;
+                const G = (num >> 8 & 0x00FF) + amt;
+                const B = (num & 0x0000FF) + amt;
+                return '#' + (0x1000000 + 
+                    (R<255?R<1?0:R:255)*0x10000 + 
+                    (G<255?G<1?0:G:255)*0x100 + 
+                    (B<255?B<1?0:B:255)
+                ).toString(16).slice(1);
+            },
+
+            animate() {
+                if (this.isPlaying) {
+                    this.updateHuman();
+                    this.draw();
+                }
+                requestAnimationFrame(() => this.animate());
+            },
+
+            changeCourse(delta) {
+                const newIndex = this.currentCourse + delta;
+                if (newIndex >= 0 && newIndex < COURSES.length) {
+                    this.currentCourse = newIndex;
+                    this.frameCount = 0;
+                    this.initRockPoints();
+                    this.updateUI();
+                    this.renderProgress();
+                }
+            },
+
+            updateUI() {
+                const course = COURSES[this.currentCourse];
+                document.getElementById('courseTitle').textContent = course.title;
+                document.getElementById('courseDesc').textContent = course.desc;
+                document.getElementById('courseArea').textContent = course.area;
+                document.getElementById('courseIndex').textContent = this.currentCourse + 1;
+                document.getElementById('courseAction').textContent = course.action;
+            },
+
+            togglePlay() {
+                this.isPlaying = !this.isPlaying;
+                document.getElementById('playBtn').innerHTML = this.isPlaying ? '⏸ 暂停' : '▶ 播放';
+            }
+        };
+
+        function goBack() {
+            window.history.back();
+        }
+
+        function changeCourse(delta) {
+            CourseRenderer.changeCourse(delta);
+        }
+
+        function togglePlay() {
+            CourseRenderer.togglePlay();
+        }
+
+        CourseRenderer.init();
+    </script>
+</body>
+</html>
